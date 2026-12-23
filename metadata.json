@@ -1,0 +1,8 @@
+{
+  "name": "Remix Proba QG V3",
+  "description": "Publiée",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
