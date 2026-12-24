@@ -72,3 +72,9 @@ TurfProb ajoute un lissage marché plus fort et de nombreux filtres restrictifs 
 ### Phase 1 — Socle
 - Branche `vibe/pronostics-telegram-eb84df`, baseline `npm run lint`.
 - CI ajoutée (`.github/workflows/ci.yml`) : typecheck sur push et pull request.
+
+### Phase 2 — Backtest 2026 archivé (voir docs/BACKTEST-2026.md)
+- Backtest walk-forward rejoué sur 12 999 courses 2026 avec dividendes réels : ROI +33,01 %, 511 paris, hit 29,16 %, Sharpe 3,61, DD 13,66 %.
+- Calibration des probabilités validée : prédictions ≈ fréquences réelles sur tous les bins ; log loss modèle ≈ marché (gain +0,01 %).
+- Par format : Simple Gagnant ROI +55,38 % (n=138) · Simple Placé +12,78 % (n=173, hit 45,66 %) · Couplé Gagnant +83,82 % (n=89) · Couplé Placé +19,37 % (n=110).
+- Point d'attention : ATTELE est la discipline la plus faible (ROI +14,95 %).
