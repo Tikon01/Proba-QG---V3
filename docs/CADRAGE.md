@@ -1,0 +1,74 @@
+# Cadrage — Application de pronostics PMU avec alertes Telegram
+
+Document de référence pour les étapes de développement. Mis à jour à chaque phase.
+
+## Objectif
+
+Application web personnelle d'aide à la décision pour les courses PMU (trot attelé, trot monté, galop plat, obstacle), avec :
+
+- probabilités estimées par cheval (victoire, place, top 3) et classement expliqué ;
+- notifications **Telegram** quand un pari correspond aux critères de filtre du moteur ;
+- objectif de performance : ROI et taux de succès les plus élevés possible, avec fiabilité et volume suffisants ;
+- **paramètres du moteur réglables par l'utilisateur**.
+
+L'application est un outil d'aide à la décision : **aucun gain n'est garanti**, aucun pari n'est passé automatiquement.
+
+## Principes non négociables
+
+- Aucune fuite de données temporelles : aucune caractéristique postérieure à l'instant de prédiction.
+- Les probabilités sont des estimations, jamais des certitudes ; les métriques négatives sont publiées.
+- Validation walk-forward chronologique, comparaison systématique aux probabilités implicites du marché.
+- Aucun secret dans Git, le navigateur ou les logs ; `.env.example` sans valeurs secrètes.
+- Construction par phases courtes, tests exécutés à chaque étape.
+
+## Décisions validées
+
+| Décision | Choix |
+|---|---|
+| Base technique | **Moteur de ce dépôt (`Proba-QG---V3`)** — choisi après comparaison backtest sur dataset identique |
+| Livraison | Branche `vibe/` + pull request sur ce dépôt, `main` intact |
+| Alertes Telegram | Formats **Simple Gagnant, Simple Placé, Couplés** |
+| Périmètre | Usage personnel, courses françaises en priorité |
+
+## Pourquoi cette base
+
+Comparaison walk-forward sur le **même dataset 2026 avec gains officiels** (12 999 courses) :
+
+| Moteur | ROI | Paris | Hit rate | Sharpe |
+|---|---|---|---|---|
+| **Proba-QG---V3 (ce dépôt)** | **+33,01 %** | 511 | 29,16 % | 3,61 |
+| TurfProb-QG--11-12-multi-paris | −13,81 % | 71 | 19,72 % | −0,73 |
+
+TurfProb ajoute un lissage marché plus fort et de nombreux filtres restrictifs qui dégradent volume et ROI en 2026. Détail : `TurfProb-QG--11-12-multi-paris/docs/PHASE3-BACKTEST.md` (PR #1 de ce dépôt).
+
+## Données disponibles
+
+- **Dataset de référence (ce dépôt)** : `server/datasets/turfprob-courses-complet.json.gz` — **12 999 courses 2026 avec gains officiels** (`realPayouts` sur 12 999/12 999).
+- **API PMU publique** utilisée par `server/engine/pmuSync.ts` — routes live à valider, droits/licences à confirmer par l'utilisateur.
+- **Statistiques de biais hippodromes** (fichier Excel fourni par l'utilisateur) : variables candidates pour le moteur.
+
+## Référence backtest (walk-forward 2026, dividendes réels)
+
+- ROI calibré : **+33,01 %** · net **+431,6 €** · **511 paris** · hit rate **29,16 %** · Sharpe **3,61** · drawdown max **13,66 %**
+- Par format : Simple Gagnant ROI +55,4 % (n=138) · Simple Placé +12,8 % (n=173, hit 45,7 %) · Couplé Gagnant +83,8 % (n=89) · Couplé Placé +19,4 % (n=110)
+- Rappel : ROI backtest au-dessus du plafond professionnel réaliste (3–8 %) — à interpréter avec prudence, jamais comme une garantie.
+
+## Secrets et notifications
+
+- Bot Telegram créé par l'utilisateur via @BotFather.
+- Variables d'environnement serveur : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — **jamais** dans le chat, Git ou le navigateur.
+- Envoi d'alertes en **mode test** avant activation.
+
+## Phases
+
+1. **Socle (en cours)** — branche de travail, baseline typecheck, CI, présent document.
+2. **Validation moteur** — backtest 2026 rejoué et archivé avec métriques et baselines marché.
+3. **Paramètres & interface** — réglages du moteur (seuils EV, formats, openness, bankroll) accessibles.
+4. **Telegram** — module d'alertes SG + Placé + Couplés, mode test puis activation.
+5. **Exploitation** — tâches planifiées, monitoring, rapports par discipline, documentation à jour.
+
+## Journal des phases
+
+### Phase 1 — Socle
+- Branche `vibe/pronostics-telegram-eb84df`, baseline `npm run lint`.
+- CI ajoutée (`.github/workflows/ci.yml`) : typecheck sur push et pull request.
