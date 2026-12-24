@@ -78,3 +78,9 @@ TurfProb ajoute un lissage marché plus fort et de nombreux filtres restrictifs 
 - Calibration des probabilités validée : prédictions ≈ fréquences réelles sur tous les bins ; log loss modèle ≈ marché (gain +0,01 %).
 - Par format : Simple Gagnant ROI +55,38 % (n=138) · Simple Placé +12,78 % (n=173, hit 45,66 %) · Couplé Gagnant +83,82 % (n=89) · Couplé Placé +19,37 % (n=110).
 - Point d'attention : ATTELE est la discipline la plus faible (ROI +14,95 %).
+
+### Phase 3 — Paramètres réglables (guide utilisateur)
+- Les réglages fins sont dans l'onglet **Walk-Forward Lab** : inputs « EV min Gagnant / Placé / Exotique (%) », bascules **« Formats PMU actifs »**, curseur **Ouverture (0–100 %)**, champ **Bankroll de référence (€)**, plus Kelly, mise max et échelle de mise.
+- **Sauvegarde automatique** (local + cloud via `/api/engine/config`) ; le bouton **« Recalculer l'impact V3 Pro »** relance le backtest avec la nouvelle configuration.
+- Correctif phase 3 : le recalcul se déclenche aussi pour **bankroll, mise max, échelle de mise** et **permutation de formats** (comparaison d'ensemble des formats, pas seulement du nombre).
+- Bornes serveur respectées : EV Gagnant 1–35 %, EV Placé 1–30 %, EV Exotique 2–45 %, bankroll 50–50 000 €, ouverture 0–100 % ; au moins un format doit rester actif.
