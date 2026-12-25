@@ -90,3 +90,9 @@ TurfProb ajoute un lissage marché plus fort et de nombreux filtres restrictifs 
 - Les alertes partent des **paris automatiques simulés** créés par le cycle pré-départ (`runPreStartCycle`) quand `autoValidatePreStart` est activé ; elles reflètent les paris qui passent les filtres du moteur (aucun pari réel n'est passé).
 - Nouveau : variable `TELEGRAM_ALERT_FORMATS` (ex. `SIMPLE_GAGNANT,SIMPLE_PLACE,COUPLE_GAGNANT,COUPLE_PLACE`) pour ne notifier sur Telegram que ces formats ; **vide = tous les formats**. Les autres canaux (push web, ntfy) ne sont pas filtrés. Changement pris en compte au redémarrage du serveur.
 - Mode test : créer le bot via @BotFather, détecter le Chat ID (`/api/telegram/detect-chat` ou panneau NotificationChannelsPanel), tester avec `/api/telegram/test` avant d'activer les alertes automatiques.
+
+### Phase 5 — Exploitation (vérifiée et documentée)
+- **Tâches planifiées existantes** : scheduler interne au boot (ticks pré-départ toutes les 5 s, cotes live toutes les 30 s, sync PMU + recalibration toutes les 5 min) + cron externe `/api/cron/tick?secret=...` et `/api/cron/run-now`.
+- **Monitoring existant** : `GET /api/health` (ready, booting, error, configSavedAt, betsCount, lastAutoBetPlacedAt, lastExternalCronAt) + logs `[TurfProb RV]`.
+- **Rapports par discipline existants** : tableau dans la vue Audit & Calibration (`summary.byDiscipline`) + exports `/api/audit/export.csv` et `/api/prestart-truth/export`.
+- **Ajout** : `README.md` (démarrage, scheduler, monitoring, exports, Telegram, sauvegarde/restauration du dossier `data/`, tests, structure, limites).
