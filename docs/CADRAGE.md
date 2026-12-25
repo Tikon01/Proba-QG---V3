@@ -84,3 +84,9 @@ TurfProb ajoute un lissage marché plus fort et de nombreux filtres restrictifs 
 - **Sauvegarde automatique** (local + cloud via `/api/engine/config`) ; le bouton **« Recalculer l'impact V3 Pro »** relance le backtest avec la nouvelle configuration.
 - Correctif phase 3 : le recalcul se déclenche aussi pour **bankroll, mise max, échelle de mise** et **permutation de formats** (comparaison d'ensemble des formats, pas seulement du nombre).
 - Bornes serveur respectées : EV Gagnant 1–35 %, EV Placé 1–30 %, EV Exotique 2–45 %, bankroll 50–50 000 €, ouverture 0–100 % ; au moins un format doit rester actif.
+
+### Phase 4 — Alertes Telegram (système existant + filtre de formats)
+- Le serveur dispose déjà d'un système de notification : `sendTelegramPush`, `dispatchSingleBetNotification`, `/api/telegram/detect-chat`, `/api/telegram/test` et le panneau NotificationChannelsPanel.
+- Les alertes partent des **paris automatiques simulés** créés par le cycle pré-départ (`runPreStartCycle`) quand `autoValidatePreStart` est activé ; elles reflètent les paris qui passent les filtres du moteur (aucun pari réel n'est passé).
+- Nouveau : variable `TELEGRAM_ALERT_FORMATS` (ex. `SIMPLE_GAGNANT,SIMPLE_PLACE,COUPLE_GAGNANT,COUPLE_PLACE`) pour ne notifier sur Telegram que ces formats ; **vide = tous les formats**. Les autres canaux (push web, ntfy) ne sont pas filtrés. Changement pris en compte au redémarrage du serveur.
+- Mode test : créer le bot via @BotFather, détecter le Chat ID (`/api/telegram/detect-chat` ou panneau NotificationChannelsPanel), tester avec `/api/telegram/test` avant d'activer les alertes automatiques.
