@@ -246,7 +246,12 @@ export function V3ProEnginePanel({
     Math.abs(config.minEvPlace - summary.config.minEvPlace) > 0.002 ||
     Math.abs(config.minEvExotic - summary.config.minEvExotic) > 0.002 ||
     Math.abs(config.kellyFraction - summary.config.kellyFraction) > 0.005 ||
-    config.enabledFormats.length !== summary.config.enabledFormats.length;
+    Math.abs((config.bankroll ?? 200) - (summary.config.bankroll ?? 200)) > 1 ||
+    Math.abs(config.maxStakePct - summary.config.maxStakePct) > 0.0005 ||
+    Math.abs((config.stakeScalePct ?? 100) - (summary.config.stakeScalePct ?? 100)) > 0.5 ||
+    config.enabledFormats.length !== summary.config.enabledFormats.length ||
+    config.enabledFormats.some((f) => !summary.config.enabledFormats.includes(f)) ||
+    summary.config.enabledFormats.some((f) => !config.enabledFormats.includes(f));
 
   const blocks: Array<{
     key: keyof EngineConfig;

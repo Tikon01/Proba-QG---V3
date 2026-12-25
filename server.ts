@@ -88,6 +88,7 @@ import {
   type StoredTelegramConfig,
   type StoredWebPushSubscription,
 } from './server/notificationsStore.ts';
+import { isTelegramAlertFormatAllowed, parseTelegramAlertFormats } from './server/telegramAlerts.ts';
 import {
   createPreStartTruthStore,
   normalizePreStartRaceKey,
@@ -101,6 +102,7 @@ const SIM_BETS_PATH = path.join(DATA_DIR, 'simulation-bets.json');
 const ENGINE_CONFIG_PATH = path.join(DATA_DIR, 'engine-config.json');
 const WEB_PUSH_PATH = path.join(DATA_DIR, 'web-push.json');
 const TELEGRAM_CONFIG_PATH = path.join(DATA_DIR, 'telegram-config.json');
+const TELEGRAM_ALERT_FORMATS = parseTelegramAlertFormats(process.env.TELEGRAM_ALERT_FORMATS);
 const CRON_SECRET_PATH = path.join(DATA_DIR, 'cron-secret.json');
 const PRESTART_SNAPSHOTS_PATH = path.join(DATA_DIR, 'prestart-snapshots.json');
 const PRESTART_TRUTH_ARCHIVE_PATH = path.join(DATA_DIR, 'prestart-truth-archive.json');
@@ -1266,7 +1268,7 @@ async function dispatchSingleBetNotification(
   const { title, body, telegramText, tag } = formatSingleBetNotification(detail, ticket, remainingSec);
   let delivered = false;
 
-  if (isTelegramActive()) {
+  if (isTelegramActive() && isTelegramAlertFormatAllowed(ticket.format, TELEGRAM_ALERT_FORMATS)) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
         await sendTelegramPush(telegramConfig.botToken, telegramConfig.chatId, telegramText);
